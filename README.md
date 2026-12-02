@@ -6,7 +6,7 @@ An offline Android home screen by **vHydra Labs**. Arrange apps and widgets over
 
 **Android 14 or later** · **v0.14.0 preview** · Español, English, Português, Français
 
-[Download the signed APK](https://github.com/vHydraLabs/Grain-Launcher/releases/download/v0.14.0/Grain-Launcher-0.14.0-debug.apk) · [Release notes](docs/releases/v0.14.0.md) · [User guide](docs/guide.md)
+[Download the signed APK](https://raw.githubusercontent.com/vHydraLabs/Grain-Launcher/44ed3c09f106a193b3f614b96ec20e7faa317ee4/packages/Grain-Launcher-0.14.0-debug.apk) · [Release notes](docs/releases/v0.14.0.md) · [Version history](CHANGELOG.md) · [User guide](docs/guide.md)
 
 ## Make it your home screen
 

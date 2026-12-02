@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [distribution]
-    paths: ['packages/*.apk']
+    paths: ['packages/*.apk', 'packages/SHA256SUMS']
 
 permissions: {}
 
@@ -50,7 +50,7 @@ jobs:
           grep -Fqx 'Signer #1 certificate SHA-256 digest: ee809d037f25d5d266e42ff9708ccb3d1dba8fb3be77d7151793b7a661427eee' "$RUNNER_TEMP/grain-certificate.txt"
           "$sdk/aapt" dump badging "$apk" > "$RUNNER_TEMP/grain-package.txt"
           grep -E "^package: name='studio\.vhydra\.grain' .*versionName='$version'" "$RUNNER_TEMP/grain-package.txt"
-          sha256sum "$apk" > SHA256SUMS
+          sha256sum "$apk" | cmp - SHA256SUMS
           grep -Fq "$(cut -d ' ' -f1 SHA256SUMS)" "$notes"
 
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
