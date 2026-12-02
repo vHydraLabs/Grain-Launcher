@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Grain Launcher</string>
+    <style name="GrainTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">@font/inter_text</item>
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <item name="android:colorAccent">#D4D9E2</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+    <style name="GlassFloatTheme" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowMinWidthMajor">0dp</item>
+        <item name="android:windowMinWidthMinor">0dp</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:fontFamily">@font/inter_text</item>
+    </style>
+    <style name="GlassAlertTheme" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:fontFamily">@font/inter_text</item>
+        <item name="android:colorAccent">#D4D9E2</item>
+    </style>
+    <color name="seed_ground">#242B20</color>
+</resources>
