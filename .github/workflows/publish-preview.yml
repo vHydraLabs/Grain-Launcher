@@ -1,0 +1,64 @@
+name: Publish signed Android preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [distribution]
+    paths: ['packages/*.apk']
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/distribution'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-grain-preview
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify the signed APK and publish its source revision
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          source_commit=$(cat packages/source-revision)
+          [[ "$source_commit" =~ ^[a-f0-9]{40}$ ]]
+          git merge-base --is-ancestor "$source_commit" origin/main
+          git diff --quiet "$source_commit" HEAD -- app gradle scripts gradlew gradlew.bat build.gradle settings.gradle gradle.properties
+
+          version=$(git show "$source_commit:app/build.gradle" | awk '/^[[:space:]]*versionName / {gsub(/\047/,"",$2); print $2}')
+          [[ "$version" =~ ^0\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          apk="Grain-Launcher-$version-debug.apk"
+          notes="$RUNNER_TEMP/grain-notes.md"
+          git show "$source_commit:docs/releases/$tag.md" > "$notes"
+          cd packages
+
+          sdk="$ANDROID_HOME/build-tools/35.0.0"
+          if [[ ! -x "$sdk/apksigner" ]]; then sdkmanager "build-tools;35.0.0"; fi
+          "$sdk/zipalign" -c 4 "$apk"
+          "$sdk/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/grain-certificate.txt"
+          grep -Fqx 'Signer #1 certificate SHA-256 digest: ee809d037f25d5d266e42ff9708ccb3d1dba8fb3be77d7151793b7a661427eee' "$RUNNER_TEMP/grain-certificate.txt"
+          "$sdk/aapt" dump badging "$apk" > "$RUNNER_TEMP/grain-package.txt"
+          grep -E "^package: name='studio\.vhydra\.grain' .*versionName='$version'" "$RUNNER_TEMP/grain-package.txt"
+          sha256sum "$apk" > SHA256SUMS
+          grep -Fq "$(cut -d ' ' -f1 SHA256SUMS)" "$notes"
+
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" -p "$apk" -p SHA256SUMS -D "$RUNNER_TEMP/published"
+            cmp "$apk" "$RUNNER_TEMP/published/$apk"
+            cmp SHA256SUMS "$RUNNER_TEMP/published/SHA256SUMS"
+            [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" == "$source_commit" ]]
+          else
+            gh release create "$tag" "$apk" SHA256SUMS --repo "$GITHUB_REPOSITORY" \
+              --target "$source_commit" --title "Grain Launcher $version" --notes-file "$notes" --prerelease
+          fi
